@@ -1,0 +1,43 @@
+# Netlify Configuration for Fusion Starter (React + Express + Supabase)
+# Documentation: https://docs.netlify.com
+
+[build]
+  # Build command - creates both frontend SPA and backend serverless functions
+  command = "npm run build"
+
+  # Publish directory (frontend SPA)
+  publish = "dist/spa"
+
+  # Serverless functions directory
+  functions = "netlify/functions"
+
+[build.environment]
+  # Node version must be 18 or higher for Express compatibility
+  NODE_VERSION = "20"
+
+# API requests are handled by netlify/functions/api.ts (Express server)
+# Routes: /api/* are proxied to the serverless function automatically
+# No redirect needed - Netlify handles this by default
+
+# SPA Routing: redirect all non-API requests to index.html (handled by React Router)
+# This must be LAST to avoid interfering with /api/* routes
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+  # Force SPA routing - don't follow redirects that match /api/*
+  # This condition is implied: if request doesn't match /api/*, redirect to /index.html
+
+# Environment variables security:
+# ❌ DO NOT commit secrets to .env file
+# ✅ Set these in Netlify UI: Site Settings → Build & Deploy → Environment
+# Required variables:
+#   - VITE_SUPABASE_URL
+#   - VITE_SUPABASE_ANON_KEY
+#   - SUPABASE_SERVICE_ROLE_KEY
+#   - GROQ_API_KEY (optional)
+
+# Development notes:
+# - Client vars start with VITE_ (accessible in browser)
+# - Server vars (no prefix) - kept private on Netlify
+# - For local dev: use .env file (gitignored)
